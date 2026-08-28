@@ -1,0 +1,165 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AJAX запит через XMLHttpRequest</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --accent: #4a90e2;
+            --accent-hover: #357abd;
+            --log-bg: #1e1e1e;
+            --log-text: #00ff00;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Стилізація "консолі" для логів */
+        .log-container {
+            background-color: var(--log-bg);
+            border-radius: 8px;
+            padding: 15px;
+            height: 250px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .log-entry {
+            margin: 0 0 10px 0;
+            line-height: 1.4;
+        }
+
+        .log-state { color: #aaaaaa; }
+        .log-success { color: #4caf50; font-weight: bold; }
+        .log-error { color: #f44336; font-weight: bold; }
+        .log-highlight { color: #ffd700; }
+
+        /* Стилізація скролбару */
+        .log-container::-webkit-scrollbar { width: 8px; }
+        .log-container::-webkit-scrollbar-track { background: #333; border-radius: 4px; }
+        .log-container::-webkit-scrollbar-thumb { background: #666; border-radius: 4px; }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>Привіт, сервере!</h1>
+        <button id="loadBtn" class="btn">Відправити AJAX запит</button>
+        <div id="logContainer" class="log-container">
+            <p class="log-entry log-state">Очікування дії...</p>
+        </div>
+    </div>
+
+    <script>
+        "use strict";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const logContainer = document.getElementById("logContainer");
+            const loadBtn = document.getElementById("loadBtn");
+
+            // Функція для додавання логів у віртуальну "консоль"
+            const appendLog = (message, type = "state") => {
+                const p = document.createElement("p");
+                p.className = `log-entry log-${type}`;
+                p.innerHTML = message;
+                logContainer.appendChild(p);
+                // Автоматичний скрол донизу
+                logContainer.scrollTop = logContainer.scrollHeight;
+            };
+
+            const makeRequest = () => {
+                logContainer.innerHTML = ""; // Очищаємо логи перед новим запитом
+                appendLog("Ініціалізація запиту...", "state");
+
+                const xmlHttp = new XMLHttpRequest();
+
+                // Обробник зміни стану (readyState)
+                xmlHttp.onreadystatechange = () => {
+                    switch (xmlHttp.readyState) {
+                        case 1:
+                            appendLog("Статус 1: метод open() викликано, але запит ще не відправлено.", "state");
+                            break;
+                        case 2:
+                            appendLog("Статус 2: запит відправлено, заголовки та статус отримані.", "state");
+                            break;
+                        case 3:
+                            appendLog("Статус 3: йде обмін даними (завантаження).", "state");
+                            break;
+                        case 4:
+                            if (xmlHttp.status === 200) {
+                                appendLog("Статус 4: виконання запиту повністю завершено.", "state");
+                                appendLog(`Сервер відповів: <span class="log-highlight">${xmlHttp.responseText}</span>`, "success");
+                            } else {
+                                appendLog("Статус 4: виконання запиту завершено з помилкою.", "state");
+                                appendLog(`Проблема: ${xmlHttp.status} ${xmlHttp.statusText}`, "error");
+                            }
+                            break;
+                    }
+                };
+
+                try {
+                    // Ініціалізація та відправка запиту
+                    xmlHttp.open("GET", "hello.txt", true);
+                    xmlHttp.send();
+                } catch (e) {
+                    appendLog(`Помилка виконання: ${e.toString()}`, "error");
+                }
+            };
+
+            // Призначаємо обробник події на кнопку
+            loadBtn.addEventListener("click", makeRequest);
+        });
+    </script>
+</body>
+</html>

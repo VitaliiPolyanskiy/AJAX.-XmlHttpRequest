@@ -1,0 +1,161 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AJAX Завантаження JSON</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .card {
+            background-color: #ffffff;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 22px;
+            text-align: center;
+            color: #1a1a1a;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #2b6cb0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            margin-bottom: 20px;
+        }
+
+        .btn:hover {
+            background-color: #2c5282;
+        }
+
+        /* Стилізація списку результатів */
+        .data-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .data-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background-color: #f7fafc;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .data-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .country {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .capital {
+            color: #4a5568;
+        }
+
+        .message {
+            text-align: center;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .error {
+            background-color: #fff5f5;
+            color: #c53030;
+            border: 1px solid #fed7d7;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>Країни та столиці</h2>
+        <button id="loadBtn" class="btn">Завантажити дані</button>
+        <div id="myDivElement"></div>
+    </div>
+
+    <script>
+        "use strict";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const loadBtn = document.getElementById("loadBtn");
+            const resultBox = document.getElementById("myDivElement");
+
+            const loadData = () => {
+                // Очищаємо контейнер перед новим запитом
+                resultBox.innerHTML = '<div class="message">Завантаження...</div>';
+
+                const xmlHttp = new XMLHttpRequest();
+                
+                // Налаштування запиту
+                xmlHttp.open("GET", "countries.json", true);
+                xmlHttp.responseType = "json"; // Автоматичне парсування JSON
+                xmlHttp.setRequestHeader("Accept", "application/json");
+
+                xmlHttp.onload = () => {
+                    if (xmlHttp.status === 200) {
+                        try {
+                            const response = xmlHttp.response;
+                            
+                            if (response && Object.keys(response).length > 0) {
+                                // Формуємо список замість конкатенації тексту
+                                let html = '<ul class="data-list">';
+                                for (const [country, capital] of Object.entries(response)) {
+                                    html += `<li><span class="country">${country}</span> <span class="capital">${capital}</span></li>`;
+                                }
+                                html += '</ul>';
+                                resultBox.innerHTML = html;
+                            } else {
+                                resultBox.innerHTML = '<div class="message error">Отримано порожній файл.</div>';
+                            }
+                        } catch (e) {
+                            resultBox.innerHTML = `<div class="message error">Помилка обробки: ${e.message}</div>`;
+                        }
+                    } else {
+                        resultBox.innerHTML = `<div class="message error">Помилка сервера: ${xmlHttp.status}</div>`;
+                    }
+                };
+
+                xmlHttp.onerror = () => {
+                    resultBox.innerHTML = '<div class="message error">Помилка мережі. Перевірте з\'єднання.</div>';
+                };
+
+                xmlHttp.send();
+            };
+
+            loadBtn.addEventListener("click", loadData);
+        });
+    </script>
+</body>
+</html>
