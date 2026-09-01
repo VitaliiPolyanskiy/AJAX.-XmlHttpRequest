@@ -1,0 +1,145 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AJAX Dropdown (XMLHttpRequest)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            color: #333;
+        }
+
+        .card {
+            background-color: #ffffff;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 350px;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 20px;
+            text-align: center;
+            color: #1a1a1a;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            cursor: pointer;
+            appearance: none; /* Прибирає стандартну стрілку в деяких браузерах */
+            background-color: #f9fafb;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%234A5568%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px top 50%;
+            background-size: 12px auto;
+            transition: border-color 0.2s ease;
+        }
+
+        select:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 500;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            display: none;
+            color: #4f46e5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>Оберіть країну</h2>
+        <select id="countries">
+            <option value="">Завантаження даних...</option>
+        </select>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        "use strict";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const selectElement = document.getElementById("countries");
+            const resultElement = document.getElementById("result");
+
+            // Ініціалізація XMLHttpRequest
+            const xhr = new XMLHttpRequest();
+            xhr.open("GET", "countries.json", true);
+            xhr.responseType = "json";
+
+            xhr.onload = () => {
+                if (xhr.status === 200) {
+                    const data = xhr.response;
+                    
+                    if (data && Object.keys(data).length > 0) {
+                        // Формуємо базовий пункт
+                        let optionsHTML = '<option value="">-- Оберіть країну --</option>';
+                        
+                        // Проходимо по об'єкту JSON (ключ - країна, значення - столиця)
+                        for (const [country, capital] of Object.entries(data)) {
+                            optionsHTML += `<option value="${capital}">${country}</option>`;
+                        }
+                        
+                        // Вставляємо згенеровані опції в DOM
+                        selectElement.innerHTML = optionsHTML;
+                    } else {
+                        selectElement.innerHTML = '<option value="">Помилка: порожні дані</option>';
+                    }
+                } else {
+                    selectElement.innerHTML = `<option value="">Помилка сервера: ${xhr.status}</option>`;
+                }
+            };
+
+            xhr.onerror = () => {
+                selectElement.innerHTML = '<option value="">Помилка мережі</option>';
+            };
+
+            xhr.send();
+
+            // Обробка вибору нового елемента
+            selectElement.addEventListener("change", (event) => {
+                const selectedValue = event.target.value;
+                const selectedText = event.target.options[event.target.selectedIndex].text;
+                
+                // Вивід у консоль як у початковому коді
+                console.log("Обране значення (value):", selectedValue);
+
+                // Відображення в інтерфейсі
+                if (selectedValue) {
+                    resultElement.style.display = "block";
+                    resultElement.innerHTML = `Столиця: <strong>${selectedValue}</strong>`;
+                } else {
+                    resultElement.style.display = "none";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AJAX JSON GET запит (XMLHttpRequest)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            color: #333;
+        }
+
+        .card {
+            background-color: #ffffff;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 380px;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 22px;
+            text-align: center;
+            color: #1a1a1a;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .input-group input {
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .input-group input:focus {
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            margin-top: 12px;
+        }
+
+        .btn:hover {
+            background-color: #357abd;
+        }
+
+        .result-box {
+            margin-top: 24px;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 500;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            min-height: 24px;
+        }
+        
+        .error-text {
+            color: #dc2626;
+        }
+        
+        .success-text {
+            color: #059669;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>Попросимо сервер поділити</h2>
+
+        <div class="input-group">
+            <label for="firstNumber">Ділене (перше число)</label>
+            <input type="number" id="firstNumber" placeholder="Введіть число" step="any">
+        </div>
+
+        <div class="input-group">
+            <label for="secondNumber">Дільник (друге число)</label>
+            <input type="number" id="secondNumber" placeholder="Введіть число" step="any">
+        </div>
+
+        <button type="button" id="sendBtn" class="btn">Відправити запит</button>
+
+        <div id="myDivElement" class="result-box">Очікування дії...</div>
+    </div>
+
+    <script>
+        "use strict";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const sendBtn = document.getElementById("sendBtn");
+            const firstInput = document.getElementById("firstNumber");
+            const secondInput = document.getElementById("secondNumber");
+            const resultBox = document.getElementById("myDivElement");
+
+            sendBtn.addEventListener("click", () => {
+                const num1 = firstInput.value.trim();
+                const num2 = secondInput.value.trim();
+
+                // Базова валідація на клієнті
+                if (num1 === "" || num2 === "") {
+                    resultBox.innerHTML = '<span class="error-text">Будь ласка, заповніть обидва поля.</span>';
+                    return;
+                }
+
+                resultBox.textContent = "Обчислення...";
+
+                const xhr = new XMLHttpRequest();
+                // Формування GET-параметрів для URL
+                const params = `firstNumber=${encodeURIComponent(num1)}&secondNumber=${encodeURIComponent(num2)}`;
+                
+                xhr.open("GET", `JSON.GET-request.php?${params}`, true);
+                
+                // Вказуємо, що очікуємо JSON-відповідь
+                xhr.responseType = "json";
+
+                xhr.onload = () => {
+                    if (xhr.status === 200) {
+                        const data = xhr.response;
+                        
+                        // Перевірка на наявність помилок від сервера
+                        if (data.error) {
+                            resultBox.innerHTML = `<span class="error-text">${data.error}</span>`;
+                        } else {
+                            resultBox.innerHTML = `<span class="success-text">Результат: ${data.response}</span>`;
+                        }
+                    } else {
+                        resultBox.innerHTML = `<span class="error-text">Помилка сервера: ${xhr.status}</span>`;
+                    }
+                };
+
+                xhr.onerror = () => {
+                    resultBox.innerHTML = '<span class="error-text">Немає підключення до сервера.</span>';
+                };
+
+                xhr.send();
+            });
+        });
+    </script>
+</body>
+</html>
